@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+export LD_LIBRARY_PATH="${HERE}/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+SAVE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/TRexRunner"
+mkdir -p "$SAVE_DIR"
+
+# Kiểm tra các thư viện thực sự cần thiết cho TRexRunner qua ldd hoặc AppDir/usr/lib
+missing=0
+while IFS= read -r line; do
+    if echo "$line" | grep -q "not found"; then
+        lib_name="$(echo "$line" | awk '{print $1}')"
+        if [ ! -e "$HERE/usr/lib/$lib_name" ]; then
+            echo "Thiếu thư viện: $lib_name" >&2
+            missing=1
+        fi
+    fi
+done < <(LD_LIBRARY_PATH="${HERE}/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$HERE/usr/bin/TRexRunner" 2>&1 || true)
+
+if [ "$missing" -ne 0 ]; then
+    echo "Vui lòng cài các gói thư viện còn thiếu (ví dụ: libgl1 libx11-6 libglfw3) trên hệ thống." >&2
+    exit 1
+fi
+
+cd "$SAVE_DIR"
+exec "$HERE/usr/bin/TRexRunner"

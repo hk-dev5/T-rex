@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=T-Rex Runner
+Exec=TRexRunner
+Icon=TRexRunner
+Categories=Game;ArcadeGame;
+Terminal=false
